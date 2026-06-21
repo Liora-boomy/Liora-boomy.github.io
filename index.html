@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>她经济下的隐形溢价：粉红税现象深度调研</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+/* ========== 全局变量 ========== */
+:root {
+  --main-pink:#B5838D;--light-pink:#D9B9C9;--dark-pink:#8C6469;
+  --mist-pink:#E8D1D7;--soft-pink:#FCEEF1;--blush:#F5DDE1;
+  --bg-top:#FBF4F5;--bg-bottom:#F3E4E6;
+  --blue:#7C8A97;--blue-light:#A8B4BF;
+  --text-main:#3D2E30;--text-muted:#9A8186;--border:#EEDCE0;
+  --white:#FFFCFD;--shadow:0 4px 24px rgba(181,131,141,0.10);
+  --shadow-hover:0 8px 36px rgba(181,131,141,0.18);
+  --radius:14px;--max-w:1280px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+
+/* ========== 重置 ========== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:var(--font);color:var(--text-main);
+  background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-bottom) 100%);
+  background-attachment:fixed;line-height:1.85;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  position:relative;
+}
+img{max-width:100%;display:block}
+a{color:var(--main-pink);text-decoration:none;transition:color .2s}
+a:hover{color:var(--dark-pink)}
+
+/* ========== 全局装饰层 ========== */
+.deco-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco-heart{
+  position:absolute;font-size:14px;opacity:0.08;color:var(--main-pink);
+  animation:heartBreath 4s ease-in-out infinite;
+}
+@keyframes heartBreath{
+  0%,100%{transform:scale(1);opacity:0.06}
+  50%{transform:scale(1.4);opacity:0.12}
+}
+
+/* ========== 导航栏 ========== */
+.nav{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:54px;
+  background:transparent;transition:all .4s ease;
+}
+.nav.scrolled{
+  background:rgba(255,252,253,0.95);
+  box-shadow:0 1px 16px rgba(181,131,141,0.12);
+  backdrop-filter:blur(12px);
+}
+.nav-brand{font-size:15px;font-weight:700;color:var(--main-pink);white-space:nowrap}
+.nav-links{display:flex;gap:2px;overflow-x:auto}
+.nav-links a{
+  font-size:11.5px;color:var(--text-muted);padding:5px 9px;border-radius:8px;
+  transition:all .25s ease;white-space:nowrap;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--main-pink);background:var(--soft-pink)}
+@media(max-width:900px){.nav{padding:0 14px}.nav-links{display:none}.nav-brand{font-size:13px}}
+
+/* ========== 区块基础 ========== */
+.section{
+  max-width:var(--max-w);margin:0 auto;padding:80px 24px;
+  opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.25,.46,.45,.94);
+  position:relative;z-index:1;
+}
+.section.visible{opacity:1;transform:translateY(0)}
+.section-title{
+  font-size:clamp(1.35rem,3vw,1.9rem);font-weight:800;color:var(--text-main);
+  margin-bottom:10px;letter-spacing:-.02em;
+}
+.section-line{
+  width:52px;height:3.5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--main-pink),var(--light-pink),var(--mist-pink));
+  margin-bottom:18px;
+}
+.section-subtitle{font-size:.92rem;color:var(--text-muted);margin-bottom:28px;max-width:720px}
+.card{
+  background:var(--white);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 10%,rgba(181,131,141,0.03) 0%,transparent 50%);
+  pointer-events:none;
+}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.chart-wrap{
+  background:var(--white);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+}
+.chart-wrap:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.chart-box{width:100%;height:380px}
+.chart-src{
+  font-size:.72rem;color:var(--text-muted);
+  border-left:3px solid var(--light-pink);
+  padding-left:10px;margin-top:14px;line-height:1.6;
+}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:768px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.section{padding:48px 16px}}
+
+/* ========== 配图容器 ========== */
+.illust-box{
+  border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+}
+.illust-box:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.illust-caption{
+  font-size:.72rem;color:var(--text-muted);text-align:center;margin-top:10px;
+  font-style:italic;letter-spacing:.02em;
+}
+
+/* ========== 区块1 首屏 ========== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;
+  padding:120px 24px 80px;
+  background:
+    radial-gradient(ellipse at 25% 15%,rgba(181,131,141,0.22) 0%,transparent 50%),
+    radial-gradient(ellipse at 75% 85%,rgba(217,185,201,0.28) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 40%,rgba(232,209,215,0.18) 0%,transparent 60%),
+    linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='1.2' fill='%23B5838D' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+/* 浮动爱心装饰 */
+.hero-heart{
+  position:absolute;font-size:20px;opacity:0.06;
+  animation:floatHeart 6s ease-in-out infinite;
+}
+.hero-heart:nth-child(1){top:15%;left:8%;animation-delay:0s;font-size:16px}
+.hero-heart:nth-child(2){top:25%;right:12%;animation-delay:1.5s;font-size:24px}
+.hero-heart:nth-child(3){bottom:20%;left:15%;animation-delay:3s;font-size:18px}
+.hero-heart:nth-child(4){bottom:30%;right:8%;animation-delay:0.8s;font-size:14px}
+.hero-heart:nth-child(5){top:60%;left:5%;animation-delay:2.2s;font-size:22px}
+@keyframes floatHeart{
+  0%,100%{transform:translateY(0) scale(1);opacity:0.05}
+  50%{transform:translateY(-12px) scale(1.15);opacity:0.1}
+}
+.hero-tag{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.hero-tag span{
+  background:rgba(181,131,141,0.1);color:var(--main-pink);
+  font-size:12px;font-weight:600;padding:5px 16px;border-radius:20px;
+  border:1px solid rgba(181,131,141,0.18);
+  transition:all .3s ease;
+}
+.hero-tag span:hover{background:rgba(181,131,141,0.18);transform:translateY(-2px)}
+.hero h1{
+  font-size:clamp(1.7rem,4.5vw,2.7rem);font-weight:900;color:var(--text-main);
+  max-width:780px;margin-bottom:14px;letter-spacing:-.02em;line-height:1.35;
+}
+.hero .sub{font-size:clamp(.88rem,2vw,1.08rem);color:var(--text-muted);max-width:600px;margin-bottom:16px}
+.hero .lead{font-size:.88rem;color:var(--text-muted);max-width:560px;line-height:1.95;margin-bottom:32px}
+.scroll-hint{
+  color:var(--main-pink);font-size:26px;opacity:0.5;
+  animation:bounceFloat 2.5s ease-in-out infinite;
+}
+@keyframes bounceFloat{
+  0%,100%{transform:translateY(0);opacity:0.4}
+  50%{transform:translateY(12px);opacity:0.7}
+}
+
+/* ========== 案例表格 ========== */
+.case-table{width:100%;border-collapse:collapse;margin:16px 0}
+.case-table th,.case-table td{padding:10px 14px;text-align:left;font-size:.85rem;border-bottom:1px solid var(--border)}
+.case-table th{background:var(--soft-pink);color:var(--dark-pink);font-weight:600}
+.case-table tr:hover td{background:rgba(181,131,141,0.04)}
+.price-highlight{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--main-pink),var(--dark-pink));
+  color:white;font-size:1.6rem;font-weight:800;
+  padding:14px 32px;border-radius:var(--radius);margin:16px 0;
+  box-shadow:0 4px 20px rgba(181,131,141,0.25);
+}
+
+/* ========== 计算器 ========== */
+.calc-wrap{
+  max-width:620px;margin:0 auto;
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);box-shadow:var(--shadow);padding:28px 24px;
+  position:relative;overflow:hidden;
+}
+.calc-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 10% 90%,rgba(181,131,141,0.04) 0%,transparent 50%);
+  pointer-events:none;
+}
+.calc-title{font-size:1.15rem;font-weight:700;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.calc-sub{font-size:.82rem;color:var(--text-muted);margin-top:4px}
+.calc-label{font-size:.9rem;color:var(--text-main);margin:16px 0 8px;font-weight:500}
+.calc-tags{display:flex;flex-wrap:wrap;gap:8px}
+.calc-tag{
+  padding:7px 15px;border-radius:8px;border:1px solid var(--border);
+  font-size:13px;cursor:pointer;background:var(--white);color:var(--text-main);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+}
+.calc-tag:hover{transform:translateY(-2px);box-shadow:0 3px 12px rgba(181,131,141,0.12)}
+.calc-tag.active{
+  background:var(--soft-pink);border-color:var(--main-pink);color:var(--main-pink);
+  box-shadow:0 2px 10px rgba(181,131,141,0.15);
+}
+.calc-input-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+.calc-input-row input{
+  flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--border);
+  font-size:15px;text-align:right;outline:none;
+  transition:border-color .25s,box-shadow .25s;
+  font-family:var(--font);
+  -moz-appearance:textfield;
+}
+.calc-input-row input::-webkit-outer-spin-button,
+.calc-input-row input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.calc-input-row input:focus{border-color:var(--main-pink);box-shadow:0 0 0 3px var(--soft-pink)}
+.calc-btn{
+  margin-top:16px;width:100%;height:44px;border-radius:8px;
+  background:linear-gradient(135deg,var(--main-pink),var(--dark-pink));
+  color:white;font-weight:700;font-size:15px;border:none;cursor:pointer;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 4px 16px rgba(181,131,141,0.25);
+}
+.calc-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(181,131,141,0.35)}
+.calc-btn:active{transform:translateY(1px);box-shadow:0 2px 8px rgba(181,131,141,0.2)}
+.calc-error{margin-top:8px;font-size:12px;color:#c0392b;background:#fdecea;padding:6px 10px;border-radius:8px;display:none}
+.calc-result{
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--border);
+  display:none;animation:fadeUp .4s cubic-bezier(.34,1.56,.64,1);
+}
+.calc-result.show{display:block}
+.calc-result-num{font-size:28px;font-weight:800;color:var(--main-pink);margin-bottom:6px}
+.calc-result-detail{font-size:14px;color:var(--text-main)}
+.calc-result-compare{font-size:12px;color:var(--text-muted);margin-top:8px}
+.calc-note{margin-top:12px;font-size:11px;color:var(--text-muted)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== 辨析卡片 ========== */
+.dual-card{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.dual-card{grid-template-columns:1fr}}
+.tf-card{border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease}
+.tf-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.tf-card-pink{background:linear-gradient(135deg,var(--soft-pink) 0%,var(--light-pink) 100%);border:1px solid var(--main-pink)}
+.tf-card-blue{background:linear-gradient(135deg,#F5EEF0 0%,var(--mist-pink) 100%);border:1px solid var(--light-pink)}
+.tf-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:18px;font-weight:bold}
+.tf-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tf-icon-pink{background:var(--main-pink);color:white}
+.tf-icon-blue{background:var(--light-pink);color:var(--dark-pink)}
+.tf-tag{font-size:12px;padding:3px 10px;border-radius:6px;margin-left:auto}
+.tf-tag-pink{background:var(--main-pink);color:white}
+.tf-tag-blue{background:var(--light-pink);color:var(--dark-pink)}
+.tf-content{font-size:14px;line-height:1.85;color:#4A3B3E}
+.tf-hl{font-weight:bold;padding:2px 7px;border-radius:4px}
+.tf-hl-pink{background:rgba(181,131,141,0.18);color:var(--dark-pink)}
+.tf-hl-blue{background:rgba(181,131,141,0.12);color:var(--dark-pink)}
+.tf-foot{
+  text-align:center;margin-top:20px;padding:16px;
+  background:var(--soft-pink);border-radius:var(--radius);
+  font-size:.88rem;color:var(--dark-pink);
+  border:1px dashed var(--light-pink);
+}
+
+/* ========== 方法论卡片 ========== */
+.method-card{
+  background:var(--white);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);border:1px solid var(--border);text-align:center;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+  position:relative;overflow:hidden;
+}
+.method-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 20%,rgba(181,131,141,0.04) 0%,transparent 50%);
+  pointer-events:none;
+}
+.method-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.method-num{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--main-pink),var(--light-pink));
+  color:white;font-weight:800;font-size:18px;
+  display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;
+  box-shadow:0 3px 12px rgba(181,131,141,0.25);
+}
+.method-card h4{font-size:1rem;color:var(--text-main);margin-bottom:8px}
+.method-card p{font-size:.85rem;color:var(--text-muted);line-height:1.7}
+
+/* ========== 价值卡片 ========== */
+.value-card{
+  background:var(--white);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  border-top:3px solid var(--main-pink);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+}
+.value-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.value-card h4{font-size:1rem;font-weight:700;color:var(--main-pink);margin-bottom:8px}
+.value-card p{font-size:.88rem;color:var(--text-muted);line-height:1.8}
+
+/* ========== 拆解卡片 ========== */
+.logic-card{
+  background:var(--white);border-radius:var(--radius);padding:22px 26px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  border-left:4px solid var(--main-pink);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+}
+.logic-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.logic-card h4{font-size:.95rem;font-weight:700;color:var(--text-main);margin-bottom:6px}
+.logic-card p{font-size:.85rem;color:var(--text-muted);line-height:1.7}
+
+/* ========== 认知提示卡 ========== */
+.insight-card{
+  background:var(--soft-pink);border-radius:var(--radius);padding:24px;
+  border:1px solid var(--light-pink);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.insight-card:hover{transform:translateY(-3px)}
+
+/* ========== 结语 ========== */
+.conclusion-text{
+  font-size:1.02rem;line-height:2.1;color:var(--text-main);
+  background:var(--white);border-radius:var(--radius);padding:32px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  border-left:4px solid var(--main-pink);margin-bottom:24px;
+}
+.limitation{
+  font-size:.82rem;color:var(--dark-pink);background:var(--soft-pink);
+  padding:16px 22px;border-radius:var(--radius);margin-bottom:24px;line-height:1.7;
+  border:1px solid var(--mist-pink);
+}
+
+/* ========== 参考资料卡片 ========== */
+.ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+@media(max-width:768px){.ref-grid{grid-template-columns:1fr}}
+.ref-card{
+  background:var(--white);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
+  display:flex;flex-direction:column;
+}
+.ref-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.ref-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--soft-pink),var(--light-pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:14px;
+  box-shadow:0 3px 10px rgba(181,131,141,0.15);
+}
+.ref-card h4{font-size:.95rem;font-weight:700;color:var(--text-main);margin-bottom:8px}
+.ref-card p{font-size:.82rem;color:var(--text-muted);line-height:1.7;flex:1}
+.ref-link{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:14px;font-size:.82rem;font-weight:600;
+  color:var(--main-pink);padding:6px 14px;border-radius:8px;
+  background:var(--soft-pink);border:1px solid var(--light-pink);
+  transition:all .25s ease;
+}
+.ref-link:hover{background:var(--main-pink);color:white;transform:translateY(-1px)}
+
+/* ========== 页脚 ========== */
+.footer{
+  text-align:center;padding:36px 24px;
+  font-size:.78rem;color:var(--text-muted);
+  border-top:1px solid var(--border);
+  background:linear-gradient(180deg,var(--white),var(--soft-pink));
+  position:relative;z-index:1;
+}
+
+/* ========== 粉色粒子动画 ========== */
+.pink-particle{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,var(--main-pink),transparent);
+  opacity:0;
+  animation:particleFloat 8s ease-in-out infinite;
+}
+@keyframes particleFloat{
+  0%{opacity:0;transform:translateY(0) scale(0.5)}
+  20%{opacity:0.06}
+  50%{opacity:0.1;transform:translateY(-40px) scale(1)}
+  80%{opacity:0.06}
+  100%{opacity:0;transform:translateY(-80px) scale(0.5)}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 全局装饰爱心层 ========== -->
+<div class="deco-layer" id="decoLayer"></div>
+
+<!-- ========== 粉色粒子 ========== -->
+<div class="pink-particle" style="width:6px;height:6px;top:20%;left:5%;animation-delay:0s;animation-duration:7s"></div>
+<div class="pink-particle" style="width:4px;height:4px;top:40%;right:8%;animation-delay:2s;animation-duration:9s"></div>
+<div class="pink-particle" style="width:8px;height:8px;top:65%;left:12%;animation-delay:4s;animation-duration:6s"></div>
+<div class="pink-particle" style="width:5px;height:5px;top:80%;right:15%;animation-delay:1s;animation-duration:8s"></div>
+
+<!-- ==================== 导航栏 ==================== -->
+<nav class="nav" id="navbar">
+  <div class="nav-brand">粉红税调研</div>
+  <div class="nav-links">
+    <a href="#s1">首页</a><a href="#s2">背景</a><a href="#s3">价值</a>
+    <a href="#s4">辨析</a><a href="#s5">案例</a><a href="#s6">方法</a>
+    <a href="#s7">总览</a><a href="#s8">取暖</a><a href="#s9">运动</a>
+    <a href="#s10">个护</a><a href="#s11">洗护</a><a href="#s12">认知</a>
+    <a href="#s13">拆解</a><a href="#s14">计算</a><a href="#s15">结语</a>
+  </div>
+</nav>
+
+<!-- ==================== 区块1：首屏 ==================== -->
+<section class="hero" id="s1">
+  <span class="hero-heart">♡</span><span class="hero-heart">♡</span>
+  <span class="hero-heart">♡</span><span class="hero-heart">♡</span>
+  <span class="hero-heart">♡</span>
+  <div class="hero-tag">
+    <span>真实案例</span><span>5大品类</span><span>双维度数据</span><span>数十个品牌</span>
+  </div>
+  <h1>她经济下的隐形溢价：同质商品里，女性正在为性别标签买单</h1>
+  <p class="sub">基于五大电商品类的粉红税现象深度调研</p>
+  <p class="lead">当「女性专属」成为涨价理由，当相同功能只因性别标签便产生价差——藏在日常消费里的粉红税，正在悄悄掏空女性的钱包。本次调研结合真实司法案例、行业公开数据与电商自主采样数据，全景呈现这一隐性价格歧视的真实面貌。</p>
+  <div class="scroll-hint">↓</div>
+</section>
+
+<!-- ==================== 区块2：宏观背景 ==================== -->
+<div class="section" id="s2">
+  <h2 class="section-title">万亿她经济市场，与被忽视的性别价差</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">随着女性消费能力与自主意识提升，「她经济」已成为消费市场核心增长引擎。当代女性消费兼顾家庭与自我，情绪价值影响显著，普遍对「粉红税」抱有反感态度。当市场不断强调女性消费力的同时，基于性别的隐性定价差异，也在悄然扩大消费不平等。</p>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div id="chart2a" class="chart-box"></div>
+      <div class="chart-src">数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+    </div>
+    <div class="chart-wrap">
+      <div id="chart2b" class="chart-box"></div>
+      <div class="chart-src">数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块3：选题价值 ==================== -->
+<div class="section" id="s3">
+  <h2 class="section-title">粉红税，从来不止是"多花几块钱"</h2>
+  <div class="section-line"></div>
+  <div class="grid-3" style="margin-bottom:32px">
+    <div class="value-card">
+      <h4>♡ 普遍性</h4>
+      <p>渗透日常消费全场景，超八成消费者表示了解过粉红税现象，多数人从未主动察觉。</p>
+    </div>
+    <div class="value-card">
+      <h4>♡ 歧视性</h4>
+      <p>本质是消费领域的性别价格歧视，强化"女性理应多花钱"的刻板印象。</p>
+    </div>
+    <div class="value-card">
+      <h4>♡ 现实意义</h4>
+      <p>唤醒消费认知，推动市场定价回归商品价值，促进消费领域的性别平等。</p>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <div id="chart3" class="chart-box"></div>
+    <div class="chart-src">解读：超三成消费者明确认为治理粉红税是消费生态亟需解决的痛点。数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+  </div>
+</div>
+
+<!-- ==================== 区块4：真伪辨析 ==================== -->
+<div class="section" id="s4">
+  <h2 class="section-title">先分清：什么才是真正的粉红税？</h2>
+  <div class="section-line"></div>
+  <div class="dual-card">
+    <div class="tf-card tf-card-pink">
+      <div class="tf-header">
+        <div class="tf-icon tf-icon-pink">✓</div>
+        <span>真粉红税</span>
+        <span class="tf-tag tf-tag-pink">需警惕</span>
+      </div>
+      <div class="tf-content">同品牌同容量同成分的<span class="tf-hl tf-hl-pink">止汗剂</span>，仅因包装颜色、营销话术不同，女款价格贵<span class="tf-hl tf-hl-pink">30%</span>。<br><br><strong>本质：</strong>利用性别刻板印象进行的隐性价格歧视。</div>
+    </div>
+    <div class="tf-card tf-card-blue">
+      <div class="tf-header">
+        <div class="tf-icon tf-icon-blue">✕</div>
+        <span>非粉红税（合理差价）</span>
+        <span class="tf-tag tf-tag-blue">可理解</span>
+      </div>
+      <div class="tf-content">女款服装增加了<span class="tf-hl tf-hl-blue">版型剪裁</span>、<span class="tf-hl tf-hl-blue">面料工艺</span>调整，因实际生产成本差异产生的价格变动。<br><br><strong>本质：</strong>基于物料、设计与工艺成本的合理定价。</div>
+    </div>
+  </div>
+  <div class="tf-foot">♡ 判断原则：排除生产成本差异之后的溢价，才属于真正的粉红税。</div>
+</div>
+
+<!-- ==================== 区块5：欧莱雅案例 ==================== -->
+<div class="section" id="s5">
+  <h2 class="section-title">真实案例：同款洗面奶，女款比男款贵出67元</h2>
+  <div class="section-line"></div>
+  <div class="grid-2">
+    <div>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">1. 事件背景</h3>
+      <p style="font-size:.9rem;color:var(--text-muted);margin-bottom:16px">2023年，消费者发现欧莱雅两款氨基酸保湿洗面奶，女款复颜洗面奶125ml售价149元，男款水能保湿洗面奶180ml售价82元，折算每100ml差价73.6元。</p>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">2. 成分对比</h3>
+      <p style="font-size:.9rem;color:var(--text-muted);margin-bottom:16px">两款产品核心保湿、清洁成分高度重合，男款仅有少量额外控油成分，成本不足以支撑巨大差价，属于性别溢价。</p>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">3. 维权经过</h3>
+      <p style="font-size:.9rem;color:var(--text-muted);margin-bottom:16px">华东政法大学、山东大学五名学生组成「粉红税不队」发起公益诉讼，欧莱雅提出退款但要求签署保密协议，被学生拒绝。</p>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">4. 案件结果</h3>
+      <p style="font-size:.9rem;color:var(--text-muted)">法院调解后学生撤诉，欧莱雅全额退款，该案件引发广泛社会讨论，斩获小城杯公益诉讼大赛三等奖。</p>
+    </div>
+    <div>
+      <table class="case-table">
+        <thead><tr><th>对比项</th><th>女款 复颜洗面奶</th><th>男款 水能保湿</th></tr></thead>
+        <tbody>
+          <tr><td>容量</td><td>125ml</td><td>180ml</td></tr>
+          <tr><td>售价</td><td>149元</td><td>82元</td></tr>
+          <tr><td>每100ml价格</td><td>119.2元</td><td>45.6元</td></tr>
+          <tr><td>核心成分</td><td>氨基酸+透明质酸</td><td>氨基酸+透明质酸</td></tr>
+          <tr><td>额外成分</td><td>——</td><td>薄荷醇（控油）</td></tr>
+        </tbody>
+      </table>
+      <div class="price-highlight">每100ml溢价 161%</div>
+      <!-- 洗面奶产品对比插画 -->
+      <div class="illust-box" style="margin-top:16px;aspect-ratio:16/10;">
+        <svg width="100%" height="100%" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBF4F5"/><stop offset="100%" stop-color="#E8D1D7"/></linearGradient>
+            <linearGradient id="fem" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D9B9C9"/><stop offset="100%" stop-color="#B5838D"/></linearGradient>
+            <linearGradient id="masc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4C5CA"/><stop offset="100%" stop-color="#A8949A"/></linearGradient>
+            <filter id="sh1"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#B5838D" flood-opacity="0.15"/></filter>
+          </defs>
+          <rect width="420" height="260" fill="url(#bg1)" rx="14"/>
+          <!-- 女款瓶 -->
+          <g filter="url(#sh1)">
+            <rect x="70" y="50" width="68" height="120" rx="12" fill="url(#fem)"/>
+            <rect x="82" y="30" width="44" height="26" rx="8" fill="#D9B9C9" opacity=".8"/>
+            <circle cx="104" cy="43" r="6" fill="#E8D1D7"/>
+            <text x="104" y="115" text-anchor="middle" font-size="11" fill="white" font-weight="600" font-family="sans-serif">复颜</text>
+            <text x="104" y="132" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.7)" font-family="sans-serif">125ml</text>
+          </g>
+          <text x="104" y="195" text-anchor="middle" font-size="12" fill="#8C6469" font-weight="700" font-family="sans-serif">¥149</text>
+          <!-- VS -->
+          <circle cx="210" cy="110" r="22" fill="white" opacity=".6"/>
+          <text x="210" y="116" text-anchor="middle" font-size="16" fill="#B5838D" font-weight="800" font-family="sans-serif">VS</text>
+          <!-- 男款瓶 -->
+          <g filter="url(#sh1)">
+            <rect x="282" y="40" width="68" height="130" rx="12" fill="url(#masc)"/>
+            <rect x="294" y="22" width="44" height="24" rx="8" fill="#C4B5BA" opacity=".8"/>
+            <circle cx="316" cy="34" r="6" fill="#D4C5CA"/>
+            <text x="316" y="110" text-anchor="middle" font-size="11" fill="white" font-weight="600" font-family="sans-serif">水能</text>
+            <text x="316" y="127" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.7)" font-family="sans-serif">180ml</text>
+          </g>
+          <text x="316" y="195" text-anchor="middle" font-size="12" fill="#8C6469" font-weight="700" font-family="sans-serif">¥82</text>
+          <!-- 连接线 -->
+          <line x1="150" y1="215" x2="270" y2="215" stroke="#B5838D" stroke-width="2" stroke-dasharray="5,4" opacity=".5"/>
+          <text x="210" y="240" text-anchor="middle" font-size="11" fill="#8C6469" font-weight="600" font-family="sans-serif">♡ 每100ml溢价 73.6元 (161%)</text>
+        </svg>
+      </div>
+      <p class="illust-caption">欧莱雅两款洗面奶产品对比示意 · 同成分不同定价</p>
+    </div>
+  </div>
+  <div class="chart-src">数据来源：华政青年，案件公开成分比对资料</div>
+</div>
+
+<!-- ==================== 区块6：调研方法 ==================== -->
+<div class="section" id="s6">
+  <h2 class="section-title">我们如何完成这次调研？</h2>
+  <div class="section-line"></div>
+  <div class="grid-4">
+    <div class="method-card">
+      <div class="method-num">1</div>
+      <h4>数据来源</h4>
+      <p>自主电商采样（淘宝、京东、拼多多）、艾媒智库行业报告、公开司法案例，三重数据交叉验证。</p>
+    </div>
+    <div class="method-card">
+      <div class="method-num">2</div>
+      <h4>筛选标准</h4>
+      <p>选取功能、材质、基础参数基本一致，仅性别定位、包装不同的商品，排除工艺差价。</p>
+    </div>
+    <div class="method-card">
+      <div class="method-num">3</div>
+      <h4>计算公式</h4>
+      <p>溢价率＝(女款均价－男款均价)÷男款均价×100%。</p>
+    </div>
+    <div class="method-card">
+      <div class="method-num">4</div>
+      <h4>样本说明</h4>
+      <p>采集23组对标商品，覆盖家居、个护、运动三大品类，数十个主流品牌。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块7：全景总览 ==================== -->
+<div class="section" id="s7">
+  <h2 class="section-title">横跨五大品类，粉红税是普遍市场现象</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">取暖品类溢价幅度最高，洗面奶品类溢价相对温和但仍普遍存在。</p>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div id="chart7a" class="chart-box"></div>
+      <div class="chart-src">数据来源：三大电商平台2026年在售商品采样数据</div>
+    </div>
+    <div class="chart-wrap">
+      <div id="chart7b" class="chart-box"></div>
+      <div class="chart-src">数据来源：三大电商平台2026年在售商品采样数据</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块8：取暖品类 ==================== -->
+<div class="section" id="s8">
+  <h2 class="section-title">品类实证① 家居取暖：「暖宫」概念放大的价差</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">核心结论：披上女性护理外衣，基础取暖产品溢价最高超5倍。传统取暖产品和主打暖宫的热敷产品功能一致，女性向产品价格大幅偏高。</p>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div id="chart8" class="chart-box"></div>
+      <div class="chart-src">数据来源：电商平台取暖品类对标商品采样数据</div>
+    </div>
+    <div>
+      <div class="illust-box" style="aspect-ratio:4/3;">
+        <svg width="100%" height="100%" viewBox="0 0 380 285" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBF4F5"/><stop offset="100%" stop-color="#E8D1D7"/></linearGradient>
+            <filter id="sh2"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#B5838D" flood-opacity="0.12"/></filter>
+          </defs>
+          <rect width="380" height="285" fill="url(#bg2)" rx="14"/>
+          <!-- 普通暖贴 -->
+          <g filter="url(#sh2)">
+            <rect x="50" y="70" width="90" height="110" rx="14" fill="white" stroke="#D4C5CA" stroke-width="1.5"/>
+            <circle cx="95" cy="105" r="22" fill="#E8D1D7" opacity=".5"/>
+            <text x="95" y="110" text-anchor="middle" font-size="10" fill="#A8949A" font-family="sans-serif">♡</text>
+            <text x="95" y="145" text-anchor="middle" font-size="11" fill="#8C6469" font-weight="600" font-family="sans-serif">普通暖贴</text>
+          </g>
+          <text x="95" y="205" text-anchor="middle" font-size="14" fill="#A8949A" font-weight="700" font-family="sans-serif">¥15</text>
+          <!-- VS -->
+          <circle cx="190" cy="125" r="20" fill="white" opacity=".5"/>
+          <text x="190" y="131" text-anchor="middle" font-size="14" fill="#B5838D" font-weight="800" font-family="sans-serif">VS</text>
+          <!-- 暖宫热敷 -->
+          <g filter="url(#sh2)">
+            <rect x="240" y="50" width="90" height="130" rx="14" fill="white" stroke="#B5838D" stroke-width="1.5"/>
+            <circle cx="285" cy="90" r="26" fill="#FCEEF1" opacity=".7"/>
+            <text x="285" y="96" text-anchor="middle" font-size="14" fill="#B5838D" font-family="sans-serif">♡</text>
+            <text x="285" y="135" text-anchor="middle" font-size="11" fill="#8C6469" font-weight="600" font-family="sans-serif">暖宫热敷</text>
+          </g>
+          <text x="285" y="205" text-anchor="middle" font-size="14" fill="#B5838D" font-weight="700" font-family="sans-serif">¥89</text>
+          <!-- 溢价标注 -->
+          <line x1="95" y1="225" x2="285" y2="225" stroke="#B5838D" stroke-width="1.5" stroke-dasharray="4,3" opacity=".4"/>
+          <rect x="120" y="240" width="140" height="28" rx="14" fill="#FCEEF1" stroke="#B5838D" stroke-width="1" opacity=".8"/>
+          <text x="190" y="259" text-anchor="middle" font-size="11" fill="#8C6469" font-weight="600" font-family="sans-serif">♡ 功能一致·溢价 493%</text>
+        </svg>
+      </div>
+      <p class="illust-caption">取暖产品功能对比 · 同原理不同定价的「暖宫溢价」</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块9：运动装备 ==================== -->
+<div class="section" id="s9">
+  <h2 class="section-title">品类实证② 运动装备：被抬高的女性消费门槛</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">核心结论：高价区间女款占比超七成，平价选择被压缩。商家减少平价女款供给，抬高消费门槛。</p>
+  <div class="chart-wrap">
+    <div id="chart9" class="chart-box"></div>
+    <div class="chart-src">数据来源：电商平台健身手套品类全价位段商品统计</div>
+  </div>
+</div>
+
+<!-- ==================== 区块10：个护工具 ==================== -->
+<div class="section" id="s10">
+  <h2 class="section-title">品类实证③ 个护工具：经典重灾区的价格鸿沟</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">核心结论：同规格刀头，女士款单价最高贵一倍。大众品牌女士脱毛刀价格接近男士款两倍，国际品牌溢价30%以上。</p>
+  <div class="chart-wrap">
+    <div id="chart10" class="chart-box"></div>
+    <div class="chart-src">数据来源：同品牌男女款刀头产品单价对比</div>
+  </div>
+</div>
+
+<!-- ==================== 区块11：洗护品类 ==================== -->
+<div class="section" id="s11">
+  <h2 class="section-title">品类实证④ 洗护品类：普遍存在的隐形价差</h2>
+  <div class="section-line"></div>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">止汗剂：同品牌女士款普遍溢价</h3>
+      <div id="chart11a" class="chart-box"></div>
+      <div class="chart-src">数据来源：电商平台止汗剂品类对标商品采样数据</div>
+    </div>
+    <div class="chart-wrap">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--main-pink)">洗面奶：大量品牌女士产品溢价超100%</h3>
+      <div id="chart11b" class="chart-box"></div>
+      <div class="chart-src">数据来源：电商平台洗面奶品类对标商品采样数据</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块12：公众认知 ==================== -->
+<div class="section" id="s12">
+  <h2 class="section-title">超四成消费者反感，近四成持中立态度</h2>
+  <div class="section-line"></div>
+  <p class="section-subtitle">接近半数消费者反感粉红税，但仍有大量消费者对此并不敏感，该现象具备极强隐蔽性。</p>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div id="chart12" class="chart-box"></div>
+      <div class="chart-src">数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <div class="insight-card">
+        <p style="font-size:1.05rem;font-weight:700;color:var(--dark-pink);margin-bottom:10px">♡ 消费者并不反对女性专属设计</p>
+        <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85">只是反感刻意制造的概念溢价。当"女性专属"变成了一种涨价策略，消费信任便在无形中流失。真正的女性友好产品，应该在合理定价的基础上提供真实价值。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块13：深度拆解 ==================== -->
+<div class="section" id="s13">
+  <h2 class="section-title">三重逻辑，读懂粉红税的生存土壤</h2>
+  <div class="section-line"></div>
+  <div class="grid-3" style="margin-bottom:32px">
+    <div class="logic-card">
+      <h4>1. 营销溢价</h4>
+      <p>利用"悦己、精致、女性专属"制造情绪价值，灌输女款理应更贵的认知。</p>
+    </div>
+    <div class="logic-card">
+      <h4>2. 定价策略</h4>
+      <p>商家刻板判定女性消费意愿更强，实施三级价格歧视，最大化利润。</p>
+    </div>
+    <div class="logic-card">
+      <h4>3. 认知盲区</h4>
+      <p>单次消费金额低，消费者很少主动对比同款价格，因此溢价长期被忽视。</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div id="chart13a" class="chart-box"></div>
+      <div class="chart-src">数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+    </div>
+    <div class="chart-wrap">
+      <div id="chart13b" class="chart-box"></div>
+      <div class="chart-src">解读：超六成消费者购物时受情绪因素影响，这是性别营销溢价存在的基础。数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块14：计算器 ==================== -->
+<div class="section" id="s14">
+  <h2 class="section-title">互动测算：你每年为粉红税多花多少钱？</h2>
+  <div class="section-line"></div>
+  <div class="calc-wrap">
+    <div class="calc-title">♡ 迷你粉红税计算器</div>
+    <div class="calc-sub">算一算你每年为性别标签多花多少钱</div>
+    <div class="calc-label">选择品类</div>
+    <div class="calc-tags" id="categoryTags">
+      <div class="calc-tag active" data-rate="1.42">取暖用品</div>
+      <div class="calc-tag" data-rate="0.85">剃须/脱毛工具</div>
+      <div class="calc-tag" data-rate="0.68">止汗剂</div>
+      <div class="calc-tag" data-rate="0.24">洁面产品</div>
+      <div class="calc-tag" data-rate="0.98">健身手套</div>
+      <div class="calc-tag" data-rate="0.63">全品类综合</div>
+    </div>
+    <div class="calc-label">月均消费金额</div>
+    <div class="calc-input-row">
+      <span style="color:var(--text-muted)">元</span>
+      <input id="amountInput" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="请输入金额">
+    </div>
+    <div class="calc-error" id="errorTip">请输入大于0的有效金额</div>
+    <button class="calc-btn" onclick="calcPinkTax()">计算我的隐形支出 ♡</button>
+    <div class="calc-result" id="calcResult">
+      <div class="calc-result-num" id="monthResult">0 元</div>
+      <div class="calc-result-detail" id="yearResult"></div>
+      <div class="calc-result-compare" id="compareText"></div>
+      <div class="calc-note">*计算结果基于本次调研品类平均溢价率，仅供参考</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 区块15：结语与参考资料 ==================== -->
+<div class="section" id="s15">
+  <h2 class="section-title">消费者期待怎样的改变？</h2>
+  <div class="section-line"></div>
+  <div class="chart-wrap" style="margin-bottom:32px">
+    <div id="chart15" class="chart-box"></div>
+    <div class="chart-src">数据来源：艾媒智库《2026年中国她经济消费趋势调研》</div>
+  </div>
+  <div class="conclusion-text">
+    拒绝粉红税，不是否定女性的消费偏好，而是争取平等的选择权。你可以喜欢粉色，可以为贴合自身需求的设计付费，但不应为同样的产品只因为被标为"女性专用"而多付钱。女性主义的起点，是看见那些曾被认为理所当然的不公；而它的实践，始于日常中温柔的质疑与坚定的选择。
+  </div>
+  <div class="limitation">
+    <strong>调研局限：</strong>本次自主采样数据取自主流电商平台采样时段数据，受平台范围、采样时间、样本数量限制，仅反映采样期市场特征，结论仅供学术讨论参考。
+  </div>
+
+  <!-- 参考资料 -->
+  <h3 style="font-size:1.2rem;font-weight:700;margin:36px 0 8px;color:var(--text-main)">参考资料</h3>
+  <div class="section-line"></div>
+  <div class="ref-grid">
+    <div class="ref-card">
+      <div class="ref-icon">📖</div>
+      <h4>你需要知道的100件事：什么是粉红税？</h4>
+      <p>系统科普粉红税的定义、成因与全球案例，帮助消费者快速建立对性别价格歧视的基础认知。</p>
+      <a href="http://xhslink.com/o/3ZnYpNpNEew" target="_blank" rel="noopener" class="ref-link">查看原文 →</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-icon">📊</div>
+      <h4>她经济｜女性消费行为及趋势洞察</h4>
+      <p>艾媒智库行业报告，呈现女性消费特征、偏好与市场趋势，描绘当前女性消费市场整体面貌。</p>
+      <a href="http://xhslink.com/o/AWMS4jmI7du" target="_blank" rel="noopener" class="ref-link">查看原文 →</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-icon">⚖️</div>
+      <h4>欧莱雅洗面奶粉红税诉讼事件报道</h4>
+      <p>中国青年报详细报道华东政法大学与山东大学学生起诉欧莱雅性别定价歧视事件始末。</p>
+      <a href="https://mp.weixin.qq.com/s/tygXVkpggpflFTygXAsLcA" target="_blank" rel="noopener" class="ref-link">查看原文 →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="footer">
+  <p>♡ 课程作业 · 她经济下的隐形溢价：粉红税现象深度调研 · 完成时间 2026年6月 ♡</p>
+</footer>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+/* ========== 配色变量 ========== */
+var C={
+  mainPink:'#B5838D',lightPink:'#D9B9C9',darkPink:'#8C6469',
+  mistPink:'#E8D1D7',softPink:'#FCEEF1',blush:'#F5DDE1',
+  blue:'#7C8A97',blueLight:'#A8B4BF',
+  textMain:'#3D2E30',textMuted:'#9A8186',border:'#EEDCE0'
+};
+
+/* ========== 全局装饰爱心 ========== */
+(function(){
+  var layer=document.getElementById('decoLayer');
+  var positions=[[3,2],[95,5],[2,50],[97,45],[5,85],[93,80],[8,30],[90,65]];
+  positions.forEach(function(p,i){
+    var h=document.createElement('span');
+    h.className='deco-heart';
+    h.textContent='♡';
+    h.style.left=p[0]+'%';h.style.top=p[1]+'%';
+    h.style.animationDelay=(i*0.6)+'s';
+    h.style.fontSize=(10+Math.random()*8)+'px';
+    layer.appendChild(h);
+  });
+})();
+
+/* ========== 导航栏 ========== */
+var navbar=document.getElementById('navbar');
+window.addEventListener('scroll',function(){
+  navbar.classList.toggle('scrolled',window.scrollY>60);
+});
+
+/* ========== 淡入动画 ========== */
+var sections=document.querySelectorAll('.section');
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(e,i){
+    if(e.isIntersecting){
+      setTimeout(function(){e.target.classList.add('visible')},80);
+    }
+  });
+},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+sections.forEach(function(s){observer.observe(s)});
+
+/* ========== 导航高亮 ========== */
+var navLinks=document.querySelectorAll('.nav-links a');
+var sIds=[];
+navLinks.forEach(function(a){sIds.push(a.getAttribute('href').substring(1))});
+window.addEventListener('scroll',function(){
+  var cur='';
+  sIds.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<200)cur=id;
+  });
+  navLinks.forEach(function(a){
+    a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+  });
+});
+
+/* ========== 计算器 ========== */
+var calcTags=document.querySelectorAll('.calc-tag');
+var currentRate=1.42;
+calcTags.forEach(function(tag){
+  tag.onclick=function(){
+    calcTags.forEach(function(t){t.classList.remove('active')});
+    tag.classList.add('active');
+    currentRate=parseFloat(tag.dataset.rate);
+  };
+});
+function calcPinkTax(){
+  var input=document.getElementById('amountInput');
+  var error=document.getElementById('errorTip');
+  var result=document.getElementById('calcResult');
+  var amount=Number(input.value);
+  if(!amount||amount<=0){error.style.display='block';result.classList.remove('show');return}
+  error.style.display='none';
+  var monthly=Math.round(amount*(currentRate/(1+currentRate)));
+  var yearly=monthly*12;
+  document.getElementById('monthResult').innerText=monthly+' 元';
+  document.getElementById('yearResult').innerText='一年累计多花 '+yearly+' 元（溢价率 '+(currentRate*100).toFixed(0)+'%）';
+  document.getElementById('compareText').innerText='相当于一年多买了 '+Math.round(yearly/30)+' 杯奶茶';
+  result.classList.add('show');
+}
+
+/* ========== ECharts 初始化 ========== */
+function initCharts(){
+  var pinkGrad=new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:C.mainPink},{offset:1,color:C.darkPink}]);
+
+  /* 区块2a */
+  var c2a=echarts.init(document.getElementById('chart2a'));
+  c2a.setOption({
+    title:{text:'女性日常消费领域分布',textStyle:{fontSize:16,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    grid:{left:'4%',right:'12%',bottom:'4%',top:50,containLabel:true},
+    xAxis:{type:'value',max:60,axisLabel:{formatter:'{value}%',color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['运动健身类','文化类','数码3C类','服饰鞋配类','养生类','健康零食类','身体护理类'].reverse(),axisLabel:{color:C.textMain,fontSize:12},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',barWidth:'55%',
+      data:[
+        {value:52.35,itemStyle:{color:pinkGrad}},
+        {value:48.90,itemStyle:{color:pinkGrad}},
+        {value:47.65,itemStyle:{color:pinkGrad}},
+        {value:42.63,itemStyle:{color:C.lightPink}},
+        {value:20.22,itemStyle:{color:C.mistPink}},
+        {value:17.71,itemStyle:{color:C.mistPink}},
+        {value:17.40,itemStyle:{color:C.blush}}
+      ],
+      label:{show:true,position:'right',formatter:'{c}%',fontSize:12,color:C.textMain},
+      itemStyle:{borderRadius:[0,6,6,0]}
+    }]
+  });
+
+  /* 区块2b */
+  var c2b=echarts.init(document.getElementById('chart2b'));
+  c2b.setOption({
+    title:{text:'服饰鞋包购买核心决策逻辑',textStyle:{fontSize:16,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'item',formatter:'{b}: {c}% ({d}%)'},
+    legend:{bottom:10,textStyle:{fontSize:12,color:C.textMuted}},
+    series:[{type:'pie',radius:['35%','65%'],center:['50%','48%'],
+      itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
+      label:{formatter:'{b}\n{c}%',fontSize:12},
+      data:[
+        {value:44.85,name:'实用主义',itemStyle:{color:C.mainPink}},
+        {value:24.26,name:'态度本位',itemStyle:{color:C.lightPink}},
+        {value:13.97,name:'圈层认同',itemStyle:{color:C.darkPink}},
+        {value:5.51,name:'品牌导向',itemStyle:{color:C.mistPink}},
+        {value:0.75,name:'价格导向',itemStyle:{color:C.blush}}
+      ]
+    }]
+  });
+
+  /* 区块3 */
+  var c3=echarts.init(document.getElementById('chart3'));
+  c3.setOption({
+    title:{text:'消费者认为她经济生态需改善的问题',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}: {c}%'},
+    grid:{left:'4%',right:'12%',bottom:'4%',top:50,containLabel:true},
+    xAxis:{type:'value',max:50,axisLabel:{formatter:'{value}%',color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['改善售后','治理粉红税','加强市场监管','减少产品同质化','提升产品质量','关注不同群体','规范品牌营销'].reverse(),axisLabel:{color:C.textMain,fontSize:12},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',barWidth:'55%',data:[
+      {value:40.13,itemStyle:{color:pinkGrad}},{value:34.33,itemStyle:{color:pinkGrad}},
+      {value:33.54,itemStyle:{color:C.lightPink}},{value:32.60,itemStyle:{color:C.lightPink}},
+      {value:31.97,itemStyle:{color:C.mistPink}},{value:31.50,itemStyle:{color:C.mistPink}},
+      {value:29.94,itemStyle:{color:C.blush}}
+    ],label:{show:true,position:'right',formatter:'{c}%',fontSize:12,color:C.textMain},itemStyle:{borderRadius:[0,6,6,0]}}]
+  });
+
+  /* 区块7a */
+  var c7a=echarts.init(document.getElementById('chart7a'));
+  c7a.setOption({
+    title:{text:'五大品类平均溢价率排名',textStyle:{fontSize:16,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}: {c}%'},
+    grid:{left:'3%',right:'12%',bottom:'3%',top:50,containLabel:true},
+    xAxis:{type:'value',name:'平均溢价率(%)',max:160,axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['洗面奶','止汗剂','脱毛刀','健身手套','取暖用品'],axisLabel:{color:C.textMain,fontSize:13,fontWeight:500},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',barWidth:'60%',data:[
+      {value:24,itemStyle:{color:pinkGrad}},{value:68,itemStyle:{color:pinkGrad}},
+      {value:85,itemStyle:{color:pinkGrad}},{value:98,itemStyle:{color:pinkGrad}},
+      {value:142,itemStyle:{color:pinkGrad}}
+    ],label:{show:true,position:'right',formatter:'{c}%',fontSize:14,fontWeight:'bold',color:C.textMain},itemStyle:{borderRadius:[0,4,4,0]}}]
+  });
+
+  /* 区块7b */
+  var c7b=echarts.init(document.getElementById('chart7b'));
+  c7b.setOption({
+    title:{text:'溢价程度分布',textStyle:{fontSize:16,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'item',formatter:'{b}<br/>{c}个商品 ({d}%)'},
+    legend:{orient:'vertical',right:10,top:'center',itemWidth:12,itemHeight:12,textStyle:{fontSize:12,color:C.textMuted},icon:'roundRect'},
+    series:[{type:'pie',radius:['45%','75%'],center:['35%','55%'],
+      itemStyle:{borderRadius:4,borderColor:'#fff',borderWidth:2},
+      label:{show:true,fontSize:12,formatter:'{b}\n{c}个 ({d}%)'},
+      labelLine:{length:15,length2:10,smooth:true},
+      data:[
+        {value:8,name:'重度溢价\n(>50%)',itemStyle:{color:C.mainPink}},
+        {value:8,name:'中度溢价\n(20%-50%)',itemStyle:{color:C.lightPink}},
+        {value:6,name:'轻微溢价\n(<20%)',itemStyle:{color:C.mistPink}},
+        {value:1,name:'无溢价/反向',itemStyle:{color:C.blush}}
+      ]
+    }]
+  });
+
+  /* 区块8 */
+  var c8=echarts.init(document.getElementById('chart8'));
+  c8.setOption({
+    title:{text:'取暖用品男女价格对比',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['男款/基准款','女款/溢价款'],top:38,textStyle:{fontSize:12,color:C.textMuted}},
+    grid:{left:'4%',right:'6%',bottom:'4%',top:75,containLabel:true},
+    xAxis:{type:'category',data:['暖手宝','暖贴','热水袋','电热毯','暖足宝'],axisLabel:{color:C.textMain,fontSize:11}},
+    yAxis:{type:'value',name:'价格(元)',axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    series:[
+      {name:'男款/基准款',type:'bar',barWidth:'30%',data:[15,12,25,89,45],itemStyle:{color:C.lightPink,borderRadius:[6,6,0,0]}},
+      {name:'女款/溢价款',type:'bar',barWidth:'30%',data:[39,49,68,199,108],itemStyle:{color:C.mainPink,borderRadius:[6,6,0,0]}}
+    ]
+  });
+
+  /* 区块9 */
+  var c9=echarts.init(document.getElementById('chart9'));
+  c9.setOption({
+    title:{text:'健身手套价格区间男女商品数量分布',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['男款数量','女款数量'],top:38,textStyle:{fontSize:12,color:C.textMuted}},
+    grid:{left:'4%',right:'6%',bottom:'4%',top:75,containLabel:true},
+    xAxis:{type:'value',axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['150元以上','100-150元','60-100元','30-60元','0-30元'],axisLabel:{color:C.textMain,fontSize:12}},
+    series:[
+      {name:'男款数量',type:'bar',stack:'total',data:[3,8,15,18,12],itemStyle:{color:C.lightPink},barWidth:'55%'},
+      {name:'女款数量',type:'bar',stack:'total',data:[12,18,10,12,8],itemStyle:{color:C.mainPink,borderRadius:[0,6,6,0]}}
+    ]
+  });
+
+  /* 区块10 */
+  var c10=echarts.init(document.getElementById('chart10'));
+  c10.setOption({
+    title:{text:'同品牌剃须/脱毛刀男女款单价对比',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['男款剃须刀','女款脱毛刀'],top:38,textStyle:{fontSize:12,color:C.textMuted}},
+    grid:{left:'4%',right:'6%',bottom:'4%',top:75,containLabel:true},
+    xAxis:{type:'category',data:['吉列锋速3','舒适4层','飞利浦S110','博朗M60'],axisLabel:{color:C.textMain,fontSize:11,rotate:15}},
+    yAxis:{type:'value',name:'单价(元)',axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    series:[
+      {name:'男款剃须刀',type:'bar',barWidth:'28%',data:[29.9,35,149,189],itemStyle:{color:C.lightPink,borderRadius:[6,6,0,0]}},
+      {name:'女款脱毛刀',type:'bar',barWidth:'28%',data:[59.9,65,199,249],itemStyle:{color:C.mainPink,borderRadius:[6,6,0,0]}}
+    ]
+  });
+
+  /* 区块11a */
+  var c11a=echarts.init(document.getElementById('chart11a'));
+  c11a.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['男款价格','溢价部分'],top:5,textStyle:{fontSize:12,color:C.textMuted}},
+    grid:{left:'4%',right:'14%',bottom:'4%',top:40,containLabel:true},
+    xAxis:{type:'value',name:'价格(元)',axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['阿迪达斯','妮维雅','多芬','舒耐','Fa'].reverse(),axisLabel:{color:C.textMain,fontSize:12}},
+    series:[
+      {name:'男款价格',type:'bar',stack:'p',data:[29.9,23.9,29.9,25.9,19.9].reverse(),itemStyle:{color:C.lightPink},barWidth:'50%'},
+      {name:'溢价部分',type:'bar',stack:'p',data:[10,10,13,10,8].reverse(),itemStyle:{color:C.mainPink,borderRadius:[0,6,6,0]},
+        label:{show:true,position:'right',formatter:function(p){
+          var male=[29.9,23.9,29.9,25.9,19.9];var female=[39.9,33.9,42.9,35.9,27.9];
+          var idx=4-p.dataIndex;return '女款¥'+female[idx]+' (+'+Math.round((female[idx]-male[idx])/male[idx]*100)+'%)';
+        },fontSize:11,color:C.textMain}
+      }
+    ]
+  });
+
+  /* 区块11b */
+  var c11b=echarts.init(document.getElementById('chart11b'));
+  c11b.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['男款均价','女款均价'],top:5,textStyle:{fontSize:12,color:C.textMuted}},
+    grid:{left:'4%',right:'14%',bottom:'4%',top:40,containLabel:true},
+    xAxis:{type:'value',name:'价格(元)',axisLabel:{color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['半桃','维特丝','半亩花田','c咖','儒意','谷雨','哈吉森博士','万熙雅','彤生泉'].reverse(),axisLabel:{color:C.textMain,fontSize:11}},
+    series:[
+      {name:'男款均价',type:'bar',data:[60,39,34,94,69,79,71,159,149].reverse(),itemStyle:{color:C.lightPink},barWidth:'35%',
+        label:{show:true,position:'left',formatter:'¥{c}',fontSize:10,color:C.textMuted}},
+      {name:'女款均价',type:'bar',data:[60,63,50,94,70,99,71,159,149].reverse(),itemStyle:{color:C.mainPink,borderRadius:[0,6,6,0]},barWidth:'35%',
+        label:{show:true,position:'right',formatter:'¥{c}',fontSize:10,color:C.mainPink}}
+    ]
+  });
+
+  /* 区块12 */
+  var c12=echarts.init(document.getElementById('chart12'));
+  c12.setOption({
+    title:{text:'消费者对粉红税的态度',textStyle:{fontSize:16,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'item',formatter:'{b}: {d}%'},
+    series:[{type:'pie',radius:['30%','65%'],center:['50%','55%'],roseType:'area',
+      itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
+      label:{formatter:'{b}\n{d}%',fontSize:12},
+      data:[
+        {value:11.76,name:'非常反感',itemStyle:{color:C.darkPink}},
+        {value:34.48,name:'比较反感',itemStyle:{color:C.mainPink}},
+        {value:37.61,name:'无所谓',itemStyle:{color:C.lightPink}},
+        {value:4.55,name:'不了解',itemStyle:{color:C.mistPink}},
+        {value:11.60,name:'可以接受',itemStyle:{color:C.blush}}
+      ]
+    }]
+  });
+
+  /* 区块13a */
+  var c13a=echarts.init(document.getElementById('chart13a'));
+  c13a.setOption({
+    title:{text:'消费决策影响因素',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}: {c}%'},
+    grid:{left:'4%',right:'12%',bottom:'4%',top:50,containLabel:true},
+    xAxis:{type:'value',max:40,axisLabel:{formatter:'{value}%',color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['外观设计','圈层影响','便捷性','品牌价值','价格高低','产品功能','个人偏好','情绪需求'].reverse(),axisLabel:{color:C.textMain,fontSize:12},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',barWidth:'55%',data:[
+      {value:31.50,itemStyle:{color:pinkGrad}},{value:29.47,itemStyle:{color:pinkGrad}},
+      {value:29.47,itemStyle:{color:pinkGrad}},{value:27.12,itemStyle:{color:C.lightPink}},
+      {value:26.96,itemStyle:{color:C.lightPink}},{value:26.18,itemStyle:{color:C.mistPink}},
+      {value:23.82,itemStyle:{color:C.mistPink}},{value:21.63,itemStyle:{color:C.blush}}
+    ],label:{show:true,position:'right',formatter:'{c}%',fontSize:12,color:C.textMain},itemStyle:{borderRadius:[0,6,6,0]}}]
+  });
+
+  /* 区块13b */
+  var c13b=echarts.init(document.getElementById('chart13b'));
+  c13b.setOption({
+    title:{text:'情绪价值在消费决策中的权重',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'item',formatter:'{b}: {d}%'},
+    legend:{bottom:5,textStyle:{fontSize:11,color:C.textMuted}},
+    series:[{type:'pie',radius:['35%','65%'],center:['50%','48%'],
+      itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
+      label:{formatter:'{b}\n{d}%',fontSize:11},
+      data:[
+        {value:8.78,name:'10%及以下',itemStyle:{color:C.blush}},
+        {value:25.39,name:'11%-30%',itemStyle:{color:C.mistPink}},
+        {value:38.09,name:'31%-50%',itemStyle:{color:C.mainPink}},
+        {value:21.94,name:'51%-70%',itemStyle:{color:C.darkPink}},
+        {value:4.70,name:'71%-90%',itemStyle:{color:C.lightPink}},
+        {value:1.10,name:'91%及以上',itemStyle:{color:C.blush}}
+      ]
+    }]
+  });
+
+  /* 区块15 */
+  var c15=echarts.init(document.getElementById('chart15'));
+  c15.setOption({
+    title:{text:'消费者希望品牌重点关注的方面',textStyle:{fontSize:15,fontWeight:700,color:C.textMain},left:'center',top:10},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}: {c}%'},
+    grid:{left:'4%',right:'12%',bottom:'4%',top:50,containLabel:true},
+    xAxis:{type:'value',max:40,axisLabel:{formatter:'{value}%',color:C.textMuted},splitLine:{lineStyle:{color:C.border}}},
+    yAxis:{type:'category',data:['践行社会责任','个性化定制','提升售后保障','拒绝粉红税合理定价','关注女性健康安全','多元包容营销','注重产品质量功效','深入了解实际需求'].reverse(),axisLabel:{color:C.textMain,fontSize:12},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',barWidth:'55%',data:[
+      {value:32.60,itemStyle:{color:pinkGrad}},{value:29.78,itemStyle:{color:pinkGrad}},
+      {value:29.47,itemStyle:{color:pinkGrad}},{value:29.47,itemStyle:{color:C.lightPink}},
+      {value:27.27,itemStyle:{color:C.lightPink}},{value:25.86,itemStyle:{color:C.mistPink}},
+      {value:25.39,itemStyle:{color:C.mistPink}},{value:24.45,itemStyle:{color:C.blush}}
+    ],label:{show:true,position:'right',formatter:'{c}%',fontSize:12,color:C.textMain},itemStyle:{borderRadius:[0,6,6,0]}}]
+  });
+
+  /* 窗口自适应 */
+  var all=[c2a,c2b,c3,c7a,c7b,c8,c9,c10,c11a,c11b,c12,c13a,c13b,c15];
+  window.addEventListener('resize',function(){all.forEach(function(c){c.resize()})});
+}
+
+window.addEventListener('load',initCharts);
+</script>
+</body>
+</html>
